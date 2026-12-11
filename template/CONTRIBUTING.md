@@ -156,7 +156,7 @@ A release is the plugin's `<Version>` in `MyPlugin/MyPlugin.csproj` (four number
    dotnet buildingway release publish 0.1.2.0
    ```
 
-   This runs the Release workflow on `main` (also under Actions → Release → Run workflow, channel `stable`). It tags `main` `v0.1.2.0`, builds, creates the GitHub release with the version's CHANGELOG section as its notes (also put as plain text in the manifest, for the plugin installer's Changelogs), and opens a PR titled "Update repo.json for v0.1.2.0". It refuses if `v0.1.2.0` exists or if Unreleased has entries, which would be left out of the notes: move them under the `## 0.1.2.0` heading in a PR first.
+   This runs the Release workflow on `main` (also under Actions → Release → Run workflow, channel `stable`). It runs the tests and stops if any fail, then tags `main` `v0.1.2.0`, builds, creates the GitHub release with the version's CHANGELOG section as its notes (also put as plain text in the manifest, for the plugin installer's Changelogs), and opens a PR titled "Update repo.json for v0.1.2.0". It refuses if `v0.1.2.0` exists or if Unreleased has entries, which would be left out of the notes: move them under the `## 0.1.2.0` heading in a PR first.
 5. Check that PR's version and download links, then merge it. The workflow starts the required checks on it itself; the PR's own runs may wait under "Approve and run workflows", which merging doesn't need.
 6. Check what installs get (raw.githubusercontent.com caches `repo.json` for a few minutes, so a just-merged PR can still show the old version):
 
@@ -172,7 +172,7 @@ A testing build is offered only to installs that opt in: in `/xlsettings` → Ex
 dotnet buildingway release publish 0.1.2.0 --testing
 ```
 
-The workflow (channel `testing`) tags `main` `v0.1.2.0-rc1`, creates a prerelease and opens the `repo.json` PR. That PR sets only the testing fields (`TestingAssemblyVersion`, `TestingDalamudApiLevel`, `DownloadLinkTesting`, `TestingChangelog`); check that the stable fields are unchanged, then merge it and check it with `dotnet buildingway release verify 0.1.2.0-rc1`. Its notes are the version's CHANGELOG section with any Unreleased entries above it.
+The workflow (channel `testing`) also runs the tests first, then tags `main` `v0.1.2.0-rc1`, creates a prerelease and opens the `repo.json` PR. That PR sets only the testing fields (`TestingAssemblyVersion`, `TestingDalamudApiLevel`, `DownloadLinkTesting`, `TestingChangelog`); check that the stable fields are unchanged, then merge it and check it with `dotnet buildingway release verify 0.1.2.0-rc1`. Its notes are the version's CHANGELOG section with any Unreleased entries above it.
 
 The first build can go out for testing before any stable release. With no `repo.json` on `main` yet, the PR creates it with one entry marked `IsTestingExclusive`, which only installs with "Get plugin testing builds" ticked see. It has the testing fields and no stable download links. Installing it from the Available Plugins tab opts that install in to testing versions, so it gets later testing builds without the right-click step. The first stable release replaces the entry, as it does any testing build.
 

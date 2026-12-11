@@ -28,7 +28,7 @@ jobs:
 
   # This repo's own workflows
   lint:
-    uses: Cellar-Mander/buildingway-ci/.github/workflows/workflow-lint.yml@4902219a8a2fb752f2ab4aa75af2d46a99e5dd91 # v0.10.0
+    uses: Cellar-Mander/buildingway-ci/.github/workflows/workflow-lint.yml@37dc3f08962c0976babeb8f80c04d3254c60e3da # v0.11.0
 
   test:
     runs-on: ubuntu-latest
@@ -100,7 +100,7 @@ jobs:
 
     # The same action and pin as buildingway-ci's pr-build.yml at the version the template calls
     - name: Install Dalamud
-      uses: Cellar-Mander/buildingway-ci/.github/actions/install-dalamud@4902219a8a2fb752f2ab4aa75af2d46a99e5dd91 # v0.10.0
+      uses: Cellar-Mander/buildingway-ci/.github/actions/install-dalamud@37dc3f08962c0976babeb8f80c04d3254c60e3da # v0.11.0
       with:
         pin-file: sample/.github/dalamud.env
 
