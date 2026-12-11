@@ -7,6 +7,10 @@
       "high": 80,
       "low": 60,
       "break": 0
+    },
+    "since": {
+      "enabled": false,
+      "ignore-changes-in": [ "**/*.csproj", "**/packages.lock.json" ]
     }
   }
 }
