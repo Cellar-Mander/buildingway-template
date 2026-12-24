@@ -44,11 +44,11 @@ dotnet test MyPlugin.Core.Tests
 
 CI runs these tests on Linux for pushes and PRs to `main`.
 
-Mutation testing checks whether those tests would catch plausible faults: [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) makes small changes to `MyPlugin.Core` and reruns the tests against each one. It runs in full on demand. It also runs on every PR that touches `MyPlugin.Core` or its tests, but only on mutants in the code the PR changed; label the PR `mutation` for a full run, e.g. when it deletes or weakens tests. It is advisory only, with no score threshold. To run it locally (about a minute and a half):
+Mutation testing checks whether those tests would catch plausible faults: [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) makes small changes to `MyPlugin.Core` and reruns the tests against each one. It runs in full on demand. It also runs on every PR that touches `MyPlugin.Core` or its tests, but only on mutants in the code the PR changed; label the PR `mutation` for a full run, e.g. when it deletes or weakens tests. It is advisory only, with no score threshold. To run it locally (about a minute and a half), through `dotnet buildingway stryker`, which caps Stryker's concurrency and memory to fit the machine:
 
 ```bash
 dotnet tool restore
-cd MyPlugin.Core.Tests && dotnet stryker
+cd MyPlugin.Core.Tests && dotnet buildingway stryker
 ```
 
 `--since:main` limits a local run to the files you changed and the mutants your changed tests cover, but only in a regular clone: in a git worktree Stryker diffs the main checkout instead.
@@ -65,17 +65,17 @@ dotnet buildingway mutant-triage diff before after
 dotnet buildingway mutant-triage summary before after   # outcome table for the PR description
 ```
 
-It reads its commands from `.claude/checks` (key=value):
+`run` and `rerun` read their commands from `.claude/checks` (key=value), which isn't in the repo, so create it first. They refuse a Stryker command that doesn't go through `dotnet buildingway stryker`:
 
 ```
-mutation_run=cd MyPlugin.Core.Tests && dotnet stryker
-mutation_rerun=cd MyPlugin.Core.Tests && dotnet stryker --mutate "**/{name}"
+mutation_run=cd MyPlugin.Core.Tests && dotnet buildingway stryker
+mutation_rerun=cd MyPlugin.Core.Tests && dotnet buildingway stryker --mutate "**/{name}"
 spec=docs/design.md
 ```
 
 Triage each one:
 
-1. **Look for an input that tells the mutant apart from the code.** Read the mutant's change and think of an input on which the two give different results. Add it as a plain example test, as a new `InlineData` row where one fits; a throwaway script may try many inputs, but commit only the one that kills the mutant. For a no-coverage mutant, first write a test that reaches its line. Confirm the kill on that file alone: `dotnet buildingway mutant-triage rerun MyPlugin.Core/ConfigurationBase.cs` (or `dotnet stryker --mutate "**/ConfigurationBase.cs"`).
+1. **Look for an input that tells the mutant apart from the code.** Read the mutant's change and think of an input on which the two give different results. Add it as a plain example test, as a new `InlineData` row where one fits; a throwaway script may try many inputs, but commit only the one that kills the mutant. For a no-coverage mutant, first write a test that reaches its line. Confirm the kill on that file alone: `dotnet buildingway mutant-triage rerun MyPlugin.Core/ConfigurationBase.cs` (or `dotnet buildingway stryker --mutate "**/ConfigurationBase.cs"`).
 2. **No such input means the mutant is probably equivalent.** That can't be proven in general, so say why in a suppression just before the code, naming only the mutator involved: `// Stryker disable once Equality : words are never empty, so space is never 0`. The reviewer confirms each reason.
 3. **Check the behaviour against [the design](docs/design.md):**
    - stated there: a real gap, so the test stays;
@@ -123,6 +123,8 @@ dotnet buildingway dev-plugin deploy [task-ref]   # build this checkout, claim t
 dotnet buildingway dev-plugin status              # who holds the folder, on which branch and commit
 dotnet buildingway dev-plugin release             # done testing: free the folder for other checkouts
 ```
+
+`deploy` refuses code that hasn't been tested. Code that isn't pushed, or that CI hasn't run on, needs `--tested "<what you ran>"`; pushed code whose CI build or tests are still running or didn't pass needs `--without-ci`. Documentation-only changes need neither.
 
 The checkout holding the claim can redeploy as often as it likes. A claim left behind by an abandoned session is cleared with `release --force`, which only you can run: a project hook blocks agents from it.
 
