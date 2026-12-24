@@ -148,6 +148,31 @@ jobs:
     - name: Generate sample
       run: .github/generate-sample.sh
 
+    # `dotnet buildingway setup-repo` requires these checks on a new repo. A check is named
+    # "<caller job> / <called job>", so renaming a caller job leaves one that never reports, which
+    # blocks every PR. The called jobs' names are buildingway-ci's and aren't checked here.
+    - name: Check required check names
+      working-directory: sample
+      run: |
+        failed=0
+        while read -r file check; do
+          if ! JOB="${check%% / *}" yq -e '.jobs[] | select((.name // key) == strenv(JOB))' ".github/workflows/$file" > /dev/null; then
+            echo "::error::$file has no job that reports the required check '$check'"
+            failed=1
+          fi
+          if ! grep -qF "\`$check\`" CONTRIBUTING.md; then
+            echo "::error::CONTRIBUTING.md doesn't list the required check '$check'"
+            failed=1
+          fi
+        done <<'EOF'
+        test.yml test / test
+        pr-build.yml pr-build / build
+        pr-size.yml pr-size / size
+        workflow-lint.yml lint / actionlint
+        workflow-lint.yml lint / zizmor
+        EOF
+        exit "$failed"
+
     # Same version and SHA-256 as buildingway-ci's workflow-lint.yml
     - name: Install actionlint
       env:
