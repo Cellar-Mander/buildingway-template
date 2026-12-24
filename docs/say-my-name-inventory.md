@@ -96,7 +96,7 @@ command is passed explicitly in `test.yml`.
 |---|---|---|
 | Ruleset "Protect Main" | PRs only, no deletion, no force push; required checks `test`, `build`, strict | **Gap:** `actionlint`/`zizmor` are not required, though 48b7a33 was done so they could be |
 | Actions → workflow permissions | read; can create/approve PRs | Needed for the repo.json PR |
-| Labels | `no-changelog`, `mutation` | Workflows depend on them |
+| Labels | `no-changelog`, `mutation`, `mutation-followup` | Workflows depend on them |
 | Merge methods | all three on; no auto-delete branches | Not a deliberate choice as far as history shows |
 
 These need a setup step (script using `gh api`) or a checklist; a file template alone won't apply them.
